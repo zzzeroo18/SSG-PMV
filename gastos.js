@@ -39,7 +39,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btnConfirmDelete = document.getElementById("btn-confirm-delete");
     const btnCancelDelete = document.getElementById("btn-cancel-delete");
     let itemToDeleteId = null;
+    
+    function obtenerFechaHoyLocal() {
+        const hoy = new Date();
+        const anio = hoy.getFullYear();
+        const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+        const dia = String(hoy.getDate()).padStart(2, "0");
+        return `${anio}-${mes}-${dia}`;
+    }
 
+    function aplicarLimiteFechaHoy() {
+        if (fechaInput) {
+            fechaInput.max = obtenerFechaHoyLocal();
+        }
+    }
+
+    aplicarLimiteFechaHoy();
+    
     renderGastosSQL();
 
     gastoForm.addEventListener("submit", async (e) => {
@@ -55,6 +71,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (isNaN(monto) || monto <= 0) {
             msg.style.color = "var(--error-color)";
             msg.textContent = "El monto debe ser un número mayor a cero.";
+            return;
+        }
+        const hoyStr = obtenerFechaHoyLocal();
+        if (!fecha || fecha > hoyStr) {
+            msg.style.color = "var(--error-color)";
+            msg.textContent = "La fecha no puede ser posterior al día de hoy.";
             return;
         }
         let url_comprobante = null;
@@ -181,6 +203,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         gastoIdInput.value = "";
         formTitle.textContent = "Cargar Nuevo Gasto";
         btnCancelarEdit.style.display = "none";
+        aplicarLimiteFechaHoy();   
     }
 
     function abrirModalEliminar(id) {
